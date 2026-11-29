@@ -1,4 +1,4 @@
-# Keli Vida — checkpoint (2026-11-25)
+# Keli Vida — checkpoint (2026-11-29)
 
 **Estado:** publicado e validado. https://g444444444bi.github.io/keli-vida/ (repo g444444444bi/keli-vida, branch `main`, Pages na raiz).
 
@@ -28,3 +28,12 @@
 - **Referência residual:** o commit antigo ainda é acessível por SHA direto (página de commit, raw e API do GitHub), embora não esteja em branch, tag ou PR. Remoção depende do GitHub Support (texto do pedido preparado localmente em `GITHUB-SUPPORT-REQUEST.md`, não versionado). Não considerar eliminado até o Support confirmar.
 - O "modo demonstração" do app usa dados fictícios gerados em memória (rotulados como exemplo); não são dados da titular.
 - **GitHub Support:** chamado #5058863 aberto em 2026-11-25 (status: Aberto) pedindo a remoção do commit antigo, das referências residuais, das versões Raw/API e dos caches. Sem confirmação do GitHub até agora; **a remoção não deve ser considerada concluída** até a resposta do Support. Reverificar depois: a página do commit, o Raw e a API do commit antigo devem retornar 404.
+
+## Academia IA (2026-11-29) — substitui a aba Patrimônio
+- Menu: 🎓 Academia IA no lugar de Patrimônio; Apartamento segue acessível em Ajustes › Patrimônio (arquivo). Nenhum dado financeiro/patrimonial foi tocado; a atualização é só aditiva (novos arquivos `academia*.js/css`, `worker/`, `ACADEMIA.md`; 7 pontos de integração no `index.html`).
+- Dados acadêmicos: IndexedDB `kelivida-acad-<uid|local>` + Firestore `users/{uid}/acad_*` (regras existentes já cobrem). Sem Blaze/Storage.
+- Backup pré-alteração: código (git bundle + cópia do index.html) em `~/KeliVida-backup-privado/` (fora do repositório). Os dados reais da Keli ficam na conta dela e não são acessíveis daqui; o app não os altera, e há backup JSON em Configurações.
+- Testado em localhost (conta isolada, dados fictícios apagados depois): 13 assistentes/telas, projetos, persistência, isolamento entre projetos, upload PDF/DOCX/TXT, busca real (OpenAlex, Crossref, ERIC, DOAJ, BDTD), verificação de DOI (real/falso), modos de pesquisa, versões, DOCX (releitura com mammoth), sincronização contra Firestore SIMULADO, fluxo de IA contra servidor SIMULADO, validação do token Firebase do Worker, celular 375 px, tema escuro.
+- **Pendente de configuração:** IA real (backend `worker/` + chave Gemini/Claude/OpenAI + `ALLOWED_UID`) — não implantado; sem isso, os assistentes de conversa não respondem e o app avisa. Sincronização real com o Firestore da Keli ainda não exercitada (exige login dela).
+- Não operacional: alertas de editais, similaridade profissional, SciELO/Google Acadêmico/CAPES/RCAAP/ORCID só como links de busca.
+- GitHub Support #5058863 continua aberto (ver acima).

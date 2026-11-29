@@ -1,0 +1,17 @@
+# Modelo de configuração (sem segredos). Deploy: `npx wrangler deploy` dentro desta pasta, com conta Cloudflare gratuita.
+name = "academia-ia"
+main = "ai-proxy.js"
+compatibility_date = "2025-01-01"
+
+[vars]
+FIREBASE_PROJECT_ID = "keli-vida"
+ALLOWED_ORIGIN = "https://g444444444bi.github.io"
+DAILY_LIMIT = "80"
+# DEFAULT_MODEL_GEMINI = "..."      # confirme o nome atual do modelo no Google AI Studio
+# DEFAULT_MODEL_ANTHROPIC = "..."
+# DEFAULT_MODEL_OPENAI = "..."
+
+# Limite diário por usuário (opcional): crie um KV e descomente
+# [[kv_namespaces]]
+# binding = "RATE"
+# id = "COLE_O_ID_DO_KV"

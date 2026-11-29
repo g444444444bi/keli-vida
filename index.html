@@ -1070,6 +1070,7 @@ svg.o3{display:block;overflow:visible;filter:drop-shadow(0 8px 10px rgba(36,35,4
 .fw6>.emo,.fw7>.emo,.li .n b>.emo{margin-right:.3em}
 .demo-off{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;height:100%;min-height:120px;background:var(--sub);color:var(--mu);font-size:13px;font-weight:600;text-align:center}.demo-off svg{width:28px;height:28px;stroke:var(--mu2)}.demo-off.dmini{min-height:0;width:36px;height:36px}
 </style>
+<link rel="stylesheet" href="academia.css?v=20261129">
 </head>
 <body>
 <div id="gate"></div>
@@ -1201,7 +1202,7 @@ const ic = (n, c = '') => `<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="
 
 /* ---------- emojis nativos (Apple Color Emoji nos aparelhos Apple) ---------- */
 const emo = (e, cls = '', label = '') => e ? `<span class="emo ios-emoji ${cls}" ${label ? `role="img" aria-label="${esc(label)}"` : 'aria-hidden="true"'}>${e}</span>` : '';
-const PAGE_EMO = { home: '🏠', fin: '💰', apt: '🏢', fit: '🏋️‍♀️', saude: '❤️', agenda: '📅', metas: '🎯', docs: '📁', renda: '💵', cartoes: '💳', cats: '🏷️', config: '⚙️' };
+const PAGE_EMO = { home: '🏠', fin: '💰', apt: '🏢', fit: '🏋️‍♀️', saude: '❤️', agenda: '📅', metas: '🎯', docs: '📁', renda: '💵', cartoes: '💳', cats: '🏷️', config: '⚙️', acad: '🎓' };
 const ILL_EMO = { wallet: '👛', 'wallet|res': '🐷', 'calendar|a': '🧾', calendar: '📅', chart: '📊', scale: '⚖️', card: '💳', hat: '🏗️', home: '🏢', building: '🏢', dumbbell: '🏋️‍♀️', target: '🎯', file: '📁', money: '💵', activity: '📋', camera: '📸', heart: '🩺', shield: '🌸', receipt: '🧾', ruler: '📏', trend: '📈', tag: '🏷️', moon: '😴', upload: '📤' };
 const emoOf = (icon, cls = '') => ILL_EMO[icon + '|' + cls] || ILL_EMO[icon] || '';
 const NT_EMO = { alert: '⏰', receipt: '🧾', calendar: '📅', dumbbell: '🏋️‍♀️' };
@@ -2052,7 +2053,7 @@ const S = {
   saudeTab: 'resumo', wRange: '90', bodyF: 'all', photoA: '', photoB: '', fitTab: 'resumo', sessId: null, sessOpen: {}, progSel: '', dayOpen: null, cmpA: '', cmpB: '', histF: 'all', histProg: '', fitYm: '',
 };
 const MONTH_PAGES = ['home', 'fin', 'cartoes', 'agenda'];
-const TITLES = { apt: 'Apartamento', fit: 'Fitness', saude: 'Saúde', metas: 'Metas', docs: 'Documentos', renda: 'Minha renda', cats: 'Categorias', config: 'Configurações' };
+const TITLES = { acad: 'Academia IA', apt: 'Patrimônio · Apartamento', fit: 'Fitness', saude: 'Saúde', metas: 'Metas', docs: 'Documentos', renda: 'Minha renda', cats: 'Categorias', config: 'Configurações' };
 const NAV = [
   ['home', 'Visão geral', 'dash'], ['fin', 'Finanças', 'wallet'], ['apt', 'Apartamento', 'building'], ['fit', 'Fitness', 'dumbbell'], ['saude', 'Saúde', 'heart'],
   ['agenda', 'Agenda', 'calendar'], ['metas', 'Metas', 'target'], ['docs', 'Documentos', 'file'],
@@ -2081,10 +2082,10 @@ function renderSide() {
 const NAV_GROUPS = [
   ['Início', [['home', 'Visão geral']]],
   ['Dinheiro', [['fin', 'Finanças'], ['renda', 'Minha renda'], ['cartoes', 'Cartões'], ['cats', 'Categorias']]],
-  ['Patrimônio', [['apt', 'Apartamento']]],
+  ['Academia', [['acad', 'Academia IA']]],
   ['Bem-estar', [['fit', 'Fitness'], ['saude', 'Saúde']]],
   ['Organização', [['agenda', 'Agenda'], ['metas', 'Metas'], ['docs', 'Documentos']]],
-  ['Ajustes', [['config', 'Configurações']]],
+  ['Ajustes', [['config', 'Configurações'], ['apt', 'Patrimônio (arquivo)']]],
 ];
 /** iPhone: barra inferior com os atalhos principais; "Mais" abre todos os módulos */
 const TABS = [['home', 'Início'], ['fin', 'Finanças'], ['fit', 'Fitness'], ['saude', 'Saúde']];
@@ -2115,7 +2116,7 @@ function renderTop() {
 
   $('#top').innerHTML = `<button class="ib burger" data-act="drawer" aria-label="Menu">${ic('menu')}</button>${left}<div class="sp"></div>
   <div style="position:relative"><button class="ib bord" data-act="menu" data-v="notif" aria-label="Notificações">${ic('bell')}${nn ? `<span class="bdg">${nn > 9 ? '9+' : nn}</span>` : ''}</button>${notif}</div>
-  <div class="split"><button class="btn pri" data-act="add" data-v="${S.page === 'apt' ? 'parc' : S.page === 'fit' ? 'workout' : S.page === 'agenda' ? 'event' : S.page === 'metas' ? 'goal' : S.page === 'docs' ? 'doc' : S.page === 'cartoes' ? 'card' : S.page === 'renda' ? 'income' : 'tx'}">${ic('plus', 's')} <span class="lb">Adicionar</span></button><button class="caret" data-act="menu" data-v="add" aria-label="Mais opções" aria-haspopup="true">${ic('down', 's')}</button>${menu}</div>`;
+  <div class="split"><button class="btn pri" data-act="add" data-v="${S.page === 'apt' ? 'parc' : S.page === 'fit' ? 'workout' : S.page === 'agenda' ? 'event' : S.page === 'metas' ? 'goal' : S.page === 'docs' ? 'doc' : S.page === 'acad' ? 'acad' : S.page === 'cartoes' ? 'card' : S.page === 'renda' ? 'income' : 'tx'}">${ic('plus', 's')} <span class="lb">Adicionar</span></button><button class="caret" data-act="menu" data-v="add" aria-label="Mais opções" aria-haspopup="true">${ic('down', 's')}</button>${menu}</div>`;
 }
 function renderDemoBar() {
   $('#demoBar').innerHTML = isDemo() ? `<div class="demo-bar" role="status">${ic('flask')}<span>Modo demonstração — estes dados são fictícios e não alteram seus dados reais.</span><button class="btn sm" data-act="exitDemo">Sair da demonstração</button></div>` : '';
@@ -3353,7 +3354,8 @@ function wipeForm() {
 /* =====================================================================
    ROUTER / RENDER
    ===================================================================== */
-const VIEWS = { home: vHome, fin: vFinSec, apt: vApt, fit: vFit, saude: vSaude, agenda: vAgenda, metas: vMetas, docs: vDocs, renda: vRenda, cartoes: vCartoes, cats: vCats, config: vConfig };
+function vAcad() { return window.Acad && Acad.view ? Acad.view() : '<div class="card"><div class="empty"><b>Carregando a Academia IA…</b></div></div>'; }
+const VIEWS = { acad: vAcad, home: vHome, fin: vFinSec, apt: vApt, fit: vFit, saude: vSaude, agenda: vAgenda, metas: vMetas, docs: vDocs, renda: vRenda, cartoes: vCartoes, cats: vCats, config: vConfig };
 /** troca os rótulos genéricos pelos nomes escolhidos no Perfil (só texto visível; nunca dados) */
 function applyLabels(root) {
   const st = (D() && D().settings) || {}, b = st.lblB, f = st.lblF;
@@ -3372,7 +3374,7 @@ function render({ anim = false } = {}) {
     ttReset(); renderSide(); renderTop(); renderDemoBar(); renderTabbar();
     const v = $('#view'); v.className = 'page' + (anim ? ' anim' : '');
     v.innerHTML = S.loading ? skeleton() : (VIEWS[S.page] || vHome)();
-    document.title = (isDemo() ? 'Demonstração · ' : '') + 'Keli Vida'; hydratePhotos(); applyLabels(v);
+    document.title = (isDemo() ? 'Demonstração · ' : '') + 'Keli Vida'; hydratePhotos(); applyLabels(v); try { window.Acad && Acad.after && Acad.after(v); } catch (e) { console.error(e); }
     window.scrollTo(0, anim ? 0 : y);
   } catch (e) { console.error(e); $('#view').innerHTML = `<div class="card"><div class="empty"><b>Algo deu errado ao montar esta tela.</b><span>${esc(e.message)}</span></div></div>`; }
 }
@@ -3393,6 +3395,7 @@ function setTheme(t) { document.documentElement.dataset.theme = t; UI.theme = t;
 
 function itemByKey(key, ym = S.ym) { return (key.includes('@') ? pendPrev(ym) : monthItems(ym)).find(i => i.key === key); }
 const ADD = {
+  acad: () => window.Acad && Acad.add && Acad.add(),
   tx: () => txForm({ title: 'Novo lançamento financeiro' }), bill: () => txForm({ type: 'out', fixed: true, rec: true, title: 'Nova conta' }), card: () => cardForm(), parc: () => parcForm(), obra: () => obraForm(),
   workout: () => workoutForm(), body: () => bodyForm(), event: () => eventForm({ date: S.page === 'agenda' ? S.calSel : '' }), goal: () => goalForm(), doc: () => newDocForm(), income: () => txForm({ type: 'in', fixed: true, rec: true, title: 'Nova renda' }),
   despesa: () => txForm({ title: 'Nova despesa' }), receita: () => txForm({ type: 'in', title: 'Nova receita' }),
@@ -5996,5 +5999,12 @@ const DemoSync = (() => {
   window.addEventListener('pagehide', () => { if (Store.mode === 'demo') { Store.demo = null; Store.mode = 'real'; } });
 })();
 </script>
+<script src="academia-core.js?v=20261129"></script>
+<script src="academia-tools.js?v=20261129"></script>
+<script src="academia-assist.js?v=20261129"></script>
+<script src="academia-ui.js?v=20261129"></script>
+<script src="academia-ui2.js?v=20261129"></script>
+<script src="academia-ui3.js?v=20261129"></script>
+<script src="academia-ui4.js?v=20261129"></script>
 </body>
 </html>
