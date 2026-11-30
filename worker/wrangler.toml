@@ -6,12 +6,12 @@ compatibility_date = "2025-01-01"
 [vars]
 FIREBASE_PROJECT_ID = "keli-vida"
 ALLOWED_ORIGIN = "https://g444444444bi.github.io"
-DAILY_LIMIT = "80"
-# DEFAULT_MODEL_GEMINI = "..."      # confirme o nome atual do modelo no Google AI Studio
+DAILY_LIMIT = "60"
+DEFAULT_MODEL_GEMINI = "gemini-3.6-flash"
 # DEFAULT_MODEL_ANTHROPIC = "..."
 # DEFAULT_MODEL_OPENAI = "..."
 
-# Limite diário por usuário (opcional): crie um KV e descomente
-# [[kv_namespaces]]
-# binding = "RATE"
-# id = "COLE_O_ID_DO_KV"
+# Contador diário de consumo por usuário (obrigatório; o Worker recusa chamadas sem ele)
+[[kv_namespaces]]
+binding = "RATE"
+id = "620990809ed643628fbf5a6b66c03fbf"

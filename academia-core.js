@@ -71,8 +71,9 @@ A.files = {
 };
 
 /* ---------- preferências ---------- */
-const PREF_DEFAULT = { id: 'main', mode: 'combinada', provider: 'none', proxyUrl: '', aiProv: 'gemini', model: '', ollamaUrl: 'http://localhost:11434', ollamaModel: '', allowDocs: false, dailyAiLimit: 60, lastProject: '', voice: true, privacyAck: false };
-A.pref = k => { const p = A.c.prefs.find(x => x.id === 'main') || PREF_DEFAULT; return p[k] === undefined ? PREF_DEFAULT[k] : p[k]; };
+A.DEFAULT_BACKEND = 'https://academia-ia.kelivida-academia.workers.dev'; // endereço público do Worker (não é segredo); preenchido após o deploy
+const PREF_DEFAULT = { id: 'main', mode: 'combinada', provider: 'proxy', proxyUrl: '', aiProv: 'gemini', model: '', anonymize: true, anonNames: '', ollamaUrl: 'http://localhost:11434', ollamaModel: '', allowDocs: false, dailyAiLimit: 60, lastProject: '', voice: true, privacyAck: false };
+A.pref = k => { const p = A.c.prefs.find(x => x.id === 'main') || PREF_DEFAULT; let v = p[k] === undefined ? PREF_DEFAULT[k] : p[k]; if (k === 'proxyUrl' && !v) v = A.DEFAULT_BACKEND; return v; };
 A.setPref = async obj => { const p = A.c.prefs.find(x => x.id === 'main') || Object.assign({}, PREF_DEFAULT); Object.assign(p, obj); await A.put('prefs', p); };
 
 /* ---------- sincronização Firestore (plano Spark) ---------- */
@@ -173,8 +174,18 @@ A.ai = {
     if (/\b(aluno|aluna|estudante|criança)\s+[A-ZÁÉÍÓÚÂÊÔÃÕÇ][a-záéíóúâêôãõç]+\s+[A-ZÁÉÍÓÚÂÊÔÃÕÇ][a-záéíóúâêôãõç]+/.test(t)) w.push('nome de aluno(a)/criança');
     return w;
   },
+  /** oculta dados identificáveis antes de enviar a provedor externo (CPF, e-mail, telefone, nomes de alunos e nomes informados pela usuária) */
+  anon(t) {
+    let s = String(t || ''); if (!A.pref('anonymize')) return s;
+    s = s.replace(/\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b/g, '[CPF]').replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g, '[E-MAIL]').replace(/\(?\b\d{2}\)?\s?9?\d{4}-?\d{4}\b/g, '[TELEFONE]');
+    s = s.replace(/\b(aluno|aluna|estudante|criança|menino|menina)\s+([A-ZÁÉÍÓÚÂÊÔÃÕÇ][a-záéíóúâêôãõç]+)(\s+[A-ZÁÉÍÓÚÂÊÔÃÕÇ][a-záéíóúâêôãõç]+)?/g, '$1 [NOME]');
+    String(A.pref('anonNames') || '').split(/[,;\n]/).map(x => x.trim()).filter(x => x.length > 1).forEach((n, i) => { s = s.replace(new RegExp(n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi'), '[NOME ' + (i + 1) + ']'); });
+    return s;
+  },
   async preflight({ project, text, usesDocs }) {
     if (this.cfg().provider === 'ollama') return true; // modelo local: nada sai do computador
+    if (project && project.sensitive && !A.pref('anonymize')) { toast('Este projeto envolve crianças/estudantes: ative “Anonimizar antes de enviar” em Configurações acadêmicas para usar a IA.', 'err'); return false; }
+    if (!A.pref('privacyAck')) { const ok = await confirmBox({ title: 'Aviso de privacidade da IA', text: 'A IA usa o Google Gemini na camada gratuita. Nessa camada, o Google pode revisar e usar os textos enviados para melhorar seus produtos. Por isso: não envie dados de crianças ou estudantes, documentos sigilosos ou informações pessoais. O aplicativo oculta CPF, e-mail, telefone e nomes de alunos antes do envio e só manda os trechos necessários. Você concorda?', ok: 'Entendi e concordo', danger: false }); if (!ok) return false; await A.setPref({ privacyAck: true }); }
     const pii = this.pii(text), sens = project && project.sensitive;
     if (usesDocs && !A.pref('allowDocs') && !A.st.docConsent[(project || {}).id || '-']) {
       const ok = await confirmBox({ title: 'Enviar trechos dos seus documentos à IA?', text: `Para responder, trechos dos documentos deste projeto serão enviados ao provedor de IA (${this.label()}) pelo backend seguro. ${sens ? 'Este projeto está marcado como contendo dados de crianças/estudantes — anonimize antes. ' : ''}${pii.length ? 'Atenção: foram detectados possíveis dados pessoais (' + pii.join(', ') + '). ' : ''}Deseja continuar nesta sessão?`, ok: 'Autorizar nesta sessão', danger: false });
@@ -201,6 +212,7 @@ A.ai = {
   },
   async request({ system, messages, maxTokens = 2048, temperature = 0.4, json = false }) {
     const c = this.cfg(); if (!this.configured()) throw new Error('IA_NAO_CONFIGURADA');
+    if (c.provider !== 'ollama') { system = this.anon(system); messages = messages.map(m => ({ role: m.role, content: this.anon(m.content) })); }
     const q = this.quota(); if (q.used >= q.limit) throw new Error('Limite diário de consultas à IA atingido (' + q.limit + '). Ajuste em Configurações acadêmicas ou volte amanhã.');
     const key = JSON.stringify([c.provider, c.aiProv, c.model || c.ollamaModel, system, messages, json]); const hit = this.cache.get(key);
     if (hit && A.now() - hit.t < 30 * 60000) return Object.assign({ cached: true }, hit.v);
