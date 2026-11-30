@@ -38,10 +38,11 @@ const cors = (env, req) => { const o = req.headers.get('Origin') || ''; const al
 const json = (obj, status, h) => new Response(JSON.stringify(obj), { status, headers: Object.assign({ 'Content-Type': 'application/json' }, h) });
 
 async function callGemini(env, b, model) {
-  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY }, signal: AbortSignal.timeout(40000), body: JSON.stringify({ systemInstruction: { parts: [{ text: b.system }] }, contents: b.messages.map(m => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] })), generationConfig: { temperature: b.temperature, maxOutputTokens: Math.min(b.maxTokens * 4, 16384), responseMimeType: b.json ? 'application/json' : 'text/plain' } }) });
+  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.GEMINI_API_KEY }, signal: AbortSignal.timeout(40000), body: JSON.stringify({ systemInstruction: { parts: [{ text: b.system }] }, contents: b.messages.map(m => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: m.content }] })), generationConfig: { temperature: b.temperature, maxOutputTokens: Math.min(Math.max(b.maxTokens * 4, 1024), 16384), responseMimeType: b.json ? 'application/json' : 'text/plain' } }) });
   const j = await r.json(); if (!r.ok) throw Object.assign(new Error((j.error && j.error.message) || 'erro do Gemini'), { status: r.status });
-  const c0 = (j.candidates || [])[0] || {}; let txt = (c0.content || { parts: [] }).parts.filter(p => !p.thought).map(p => p.text || '').join('');
+  const c0 = (j.candidates || [])[0] || {}; let txt = ((c0.content || {}).parts || []).filter(p => !p.thought).map(p => p.text || '').join('');
   if (c0.finishReason === 'MAX_TOKENS' && !b.json) txt += '\n\n[Resposta interrompida pelo limite de tamanho. Peça para continuar.]';
+  if (!txt) throw Object.assign(new Error('o modelo não devolveu texto (' + (c0.finishReason || 'sem motivo') + ')'), { status: 503 });
   return txt;
 }
 async function callAnthropic(env, b, model) {

@@ -226,7 +226,7 @@ A.ai = {
       const tok = await u.getIdToken();
       const r = await fetch(c.url, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + tok }, body: JSON.stringify({ provider: c.aiProv, model: c.model || undefined, system, messages, maxTokens, temperature, json }) }).catch(() => { throw new Error('Não consegui acessar o backend de IA. Verifique a conexão e o endereço em Configurações acadêmicas.'); });
       let j = {}; try { j = await r.json(); } catch (e) { }
-      if (!r.ok) throw new Error(({ 401: 'O backend não aceitou o seu login. Entre novamente.', 403: 'Acesso negado pelo backend de IA.', 429: 'Cota do provedor de IA esgotada por enquanto. Tente mais tarde.' })[r.status] || ('Erro do backend de IA (' + r.status + '): ' + (j.error || ''))); 
+      if (!r.ok) throw new Error(({ 401: 'O backend não aceitou o seu login. Entre novamente.', 403: 'Acesso negado pelo backend de IA.', 429: /limite di/i.test(j.error || '') ? 'Limite diário de consultas atingido. Volte amanhã.' : 'O serviço de IA gratuito está no limite por agora. Tente de novo em alguns minutos.' })[r.status] || ('Erro do backend de IA (' + r.status + '): ' + (j.error || '')));
       out = { text: j.text || '', model: j.model || c.model || c.aiProv };
     }
     if (!out.text) throw new Error('A IA não devolveu texto. Tente novamente.');
